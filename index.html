@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IoT Smart Farm — ระบบจัดการอุปกรณ์และเซนเซอร์ (Supabase)</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <main class="container">
+    <header class="app-header">
+      <span class="badge">IoT Smart Farm • ESP32 + Supabase</span>
+      <h1>Smart Farm Device &amp; Sensor Manager</h1>
+      <p class="subtitle">ระบบจัดการอุปกรณ์และเซนเซอร์ในโรงเรือน พร้อมยืนยันตัวตน ค้นหา และแนบรูปภาพ</p>
+    </header>
+
+    <!-- ส่วนที่ 1: กล่องเข้าสู่ระบบ / สมัครสมาชิก -->
+    <section id="authSection" class="card auth-card">
+      <h2>เข้าสู่ระบบ หรือ สมัครสมาชิกผู้ดูแลฟาร์ม</h2>
+      <p class="hint">
+        หมายเหตุ: ให้ปิดตัวเลือก <strong>Confirm email</strong> ใน Supabase Dashboard
+        (Authentication &gt; Sign In / Providers &gt; Email) เพื่อทดสอบสมัครและล็อกอินได้ทันที
+      </p>
+
+      <form id="authForm" class="auth-form">
+        <label for="emailInput">อีเมล (Email)</label>
+        <input type="email" id="emailInput" placeholder="farmer1@smartfarm.local" required />
+
+        <label for="passwordInput">รหัสผ่าน (Password อย่างน้อย 6 ตัวอักษร)</label>
+        <input type="password" id="passwordInput" placeholder="อย่างน้อย 6 ตัวอักษร" minlength="6" required />
+
+        <div class="auth-buttons">
+          <button type="button" id="loginBtn" class="btn btn-primary">เข้าสู่ระบบ (Sign In)</button>
+          <button type="button" id="signupBtn" class="btn btn-outline">สมัครสมาชิก (Sign Up)</button>
+        </div>
+      </form>
+      <p id="authMessage" class="auth-message"></p>
+    </section>
+
+    <!-- ส่วนที่ 2: พื้นที่ใช้งานหลัก -->
+    <div id="appSection" class="hidden">
+      <div class="user-bar">
+        <div>
+          <span class="user-label">ผู้ดูแลระบบ:</span>
+          <strong id="userEmailDisplay">-</strong>
+        </div>
+        <button id="logoutBtn" class="btn btn-delete">ออกจากระบบ</button>
+      </div>
+
+      <section class="card">
+        <h2>เพิ่มอุปกรณ์ / เซนเซอร์ใหม่ในโรงเรือน</h2>
+        <form id="deviceForm" class="device-form">
+          <input type="text" id="deviceName" placeholder="ชื่ออุปกรณ์ เช่น DHT22_01, LED_GrowLight" required />
+          <input type="text" id="greenhouseName" placeholder="โรงเรือน เช่น โรงเรือนเมล่อน A" required />
+          <input type="text" id="gpioPin" placeholder="ขา GPIO เช่น GPIO4, GPIO25" required />
+          <select id="deviceType" aria-label="ประเภทอุปกรณ์">
+            <option value="sensor">sensor (เซนเซอร์)</option>
+            <option value="actuator">actuator (อุปกรณ์ควบคุม)</option>
+          </select>
+          <input type="text" id="readingNote" placeholder="ค่าล่าสุด / สถานะ เช่น 28.5°C, 65% หรือ PWM 180" />
+          <div class="file-row">
+            <label for="deviceImage" class="file-label">แนบรูปภาพอุปกรณ์/โรงเรือน (ถ้ามี):</label>
+            <input type="file" id="deviceImage" accept="image/*" />
+          </div>
+          <button type="submit" id="submitDeviceBtn" class="btn btn-primary">+ บันทึกอุปกรณ์</button>
+        </form>
+      </section>
+
+      <section class="card filter-card">
+        <input type="text" id="searchInput" placeholder="ค้นหาชื่ออุปกรณ์ หรือขา GPIO..." />
+        <select id="filterType" aria-label="กรองตามประเภทอุปกรณ์">
+          <option value="ALL">ทุกประเภท</option>
+          <option value="sensor">sensor (เซนเซอร์)</option>
+          <option value="actuator">actuator (อุปกรณ์ควบคุม)</option>
+        </select>
+      </section>
+
+      <section class="card">
+        <div class="list-header">
+          <h2>รายการอุปกรณ์ในระบบ (<span id="deviceCount">0</span>)</h2>
+          <button id="refreshBtn" type="button" class="btn btn-secondary">รีเฟรช</button>
+        </div>
+        <ul id="deviceList" class="device-list"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
